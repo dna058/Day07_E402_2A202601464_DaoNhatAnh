@@ -1,3 +1,9 @@
-doc_id,file_path,title,source_url,retrieved_at,document_version,license_or_permission
-k4-returns-policy,data/k4_ecommerce/returns-policy.md,Chính sách đổi trả,https://example.com/chinh-sach/doi-tra,2026-08-02,2026.1,example-template-replace-me
-k4-seller-listing,data/k4_ecommerce/seller-listing.md,Quy định đăng bán,https://example.com/nguoi-ban/dang-ban,2026-08-02,2026.1,example-template-replace-me
+doc_id,file_path,title,source_url,retrieved_at,document_version,customer_role,category,license_or_permission
+returns-policy,data/k4_ecommerce/returns-policy.md,Chính sách đổi trả hàng Tiki,https://tiki.vn/chinh-sach-doi-tra.html,2026-08-03,not-stated,buyer,returns,public
+seller-listing,data/k4_ecommerce/seller-listing.md,Quy định đăng bán sản phẩm trên Tiki,https://hocvien.tiki.vn/faq/huong-dan-dang-san-pham/,2026-08-03,not-stated,seller,listing,public
+tiki-buyer-inspection-policy,data/k4_ecommerce/tiki-buyer-inspection-policy.md,Chính sách kiểm hàng Tiki,https://tiki.vn/_desktop-next/static/docs/TIKI_Chinh%20sach%20kiem%20hang.pdf,2026-08-03,not-stated,buyer,delivery-inspection,public
+tiki-buyer-payment-security,data/k4_ecommerce/tiki-buyer-payment-security.md,Chính sách bảo mật thanh toán Tiki,https://tiki.vn/_mobile-next/static/docs/TIKI_Chinh_sach_bao_mat_thanh_toan.pdf,2026-08-03,not-stated,buyer,payment-security,public
+tiki-seller-fees,data/k4_ecommerce/tiki-seller-fees.md,Tra cứu chính sách phí và biểu phí Nhà Bán Tiki,https://hocvien.tiki.vn/faq/huong-dan-tra-cuu-chinh-sach-phi-va-bieu-phi-tren-san-tmdt-tiki/,2026-08-03,not-stated,seller,seller-fees,public
+tiki-seller-product-standards,data/k4_ecommerce/tiki-seller-product-standards.md,Tiêu chuẩn sản phẩm kinh doanh trên Tiki,https://hocvien.tiki.vn/faq/quy-dinh-ve-tieu-chuan-san-pham-kinh-doanh-tren-tiki,2026-08-03,not-stated,both,product-standards,public
+tiki-seller-return-handling,data/k4_ecommerce/tiki-seller-return-handling.md,Xử lý yêu cầu đổi trả và bảo hành dành cho Nhà Bán Tiki,https://hocvien.tiki.vn/faq/cau-hoi-thuong-gap-ve-xu-ly-doi-tra-bao-hanh/,2026-08-03,not-stated,seller,returns-and-warranty,public
+tiki-dispute-resolution,data/k4_ecommerce/tiki-dispute-resolution.md,Quy trình giải quyết tranh chấp giữa Người Mua và Nhà Bán Tiki,https://tiki.vn/chinh-sach/giai-quyet-khieu-nai.html,2026-08-03,not-stated,both,dispute-resolution,public
