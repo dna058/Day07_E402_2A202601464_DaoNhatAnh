@@ -1,0 +1,190 @@
+{
+  "benchmark_id": "tiki-policy-k4-v1",
+  "version": "1.0",
+  "language": "vi",
+  "corpus_dir": "data/k4_ecommerce",
+  "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "top_k": 3,
+  "corpus_doc_ids": [
+    "tiki-buyer-inspection-policy",
+    "tiki-buyer-payment-security",
+    "tiki-seller-fees",
+    "tiki-seller-product-standards",
+    "tiki-seller-return-handling"
+  ],
+  "queries": [
+    {
+      "id": "tiki-q01",
+      "query": "Khi nhận hàng từ nhân viên vận chuyển, Khách hàng được kiểm tra phạm vi nào và không được thực hiện những thao tác nào?",
+      "gold_answer": "Khách hàng được mở niêm phong thùng hàng của Tiki để kiểm tra hàng hóa. Khách hàng không được mở seal riêng của sản phẩm, cắm điện, sử dụng thử hoặc ghi chép dữ liệu.",
+      "metadata_filter": null,
+      "relevant_doc_ids": [
+        "tiki-buyer-inspection-policy"
+      ],
+      "source_sections": [
+        "Phạm vi được kiểm tra"
+      ],
+      "required_facts": [
+        {
+          "fact": "Khách hàng được mở niêm phong thùng hàng của Tiki.",
+          "evidence_phrases": [
+            "mở niêm phong",
+            "thùng hàng của Tiki"
+          ]
+        },
+        {
+          "fact": "Không được mở seal riêng của sản phẩm.",
+          "evidence_phrases": [
+            "không bao gồm mở seal riêng"
+          ]
+        },
+        {
+          "fact": "Không được cắm điện, sử dụng thử hoặc ghi chép dữ liệu.",
+          "evidence_phrases": [
+            "cắm điện, sử dụng thử hoặc ghi chép dữ liệu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiki-q02",
+      "query": "Tiki lưu trữ thông tin thanh toán nào đối với thẻ quốc tế và thẻ nội địa qua internet banking?",
+      "gold_answer": "Tiki chỉ lưu chuỗi token đã được đối tác cổng thanh toán mã hóa và không trực tiếp lưu thông tin thẻ của Khách hàng. Với thẻ quốc tế, thông tin có khả năng xác lập giao dịch do đối tác cổng thanh toán lưu trữ và bảo mật, không được lưu trên hệ thống Tiki. Với thẻ nội địa qua internet banking, Tiki chỉ lưu mã đơn hàng, mã giao dịch và tên ngân hàng.",
+      "metadata_filter": null,
+      "relevant_doc_ids": [
+        "tiki-buyer-payment-security"
+      ],
+      "source_sections": [
+        "Dữ liệu thẻ được lưu trữ"
+      ],
+      "required_facts": [
+        {
+          "fact": "Tiki chỉ lưu token đã được đối tác cổng thanh toán mã hóa.",
+          "evidence_phrases": [
+            "chỉ lưu chuỗi token"
+          ]
+        },
+        {
+          "fact": "Tiki không trực tiếp lưu thông tin thẻ của Khách hàng.",
+          "evidence_phrases": [
+            "không trực tiếp lưu thông tin thẻ"
+          ]
+        },
+        {
+          "fact": "Thông tin thẻ quốc tế có khả năng xác lập giao dịch không được lưu trên hệ thống Tiki.",
+          "evidence_phrases": [
+            "không được lưu trên hệ thống Tiki"
+          ]
+        },
+        {
+          "fact": "Với thẻ nội địa, Tiki chỉ lưu mã đơn hàng, mã giao dịch và tên ngân hàng.",
+          "evidence_phrases": [
+            "mã đơn hàng, mã giao dịch và tên ngân hàng"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiki-q03",
+      "query": "Trong Seller Center, Nhà Bán truy cập những mục nào để xem biểu phí đầy đủ và phí chiết khấu theo danh mục?",
+      "gold_answer": "Để xem biểu phí đầy đủ, Nhà Bán chọn Quản lý tài chính > Sao kê > Chính sách 02 – Chính sách phí và biểu phí. Để xem phí chiết khấu theo danh mục, Nhà Bán chọn Quản lý tài chính > Cấu trúc các phí, tìm tên danh mục rồi chọn Chi tiết.",
+      "metadata_filter": null,
+      "relevant_doc_ids": [
+        "tiki-seller-fees"
+      ],
+      "source_sections": [
+        "Nghĩa vụ và nơi tra cứu biểu phí đầy đủ",
+        "Cấu trúc các phí phổ biến"
+      ],
+      "required_facts": [
+        {
+          "fact": "Đường dẫn xem biểu phí đầy đủ là Quản lý tài chính > Sao kê > Chính sách 02.",
+          "evidence_phrases": [
+            "Quản lý tài chính > Sao kê > Chính sách 02"
+          ]
+        },
+        {
+          "fact": "Đường dẫn xem cấu trúc phí là Quản lý tài chính > Cấu trúc các phí.",
+          "evidence_phrases": [
+            "Quản lý tài chính > Cấu trúc các phí"
+          ]
+        },
+        {
+          "fact": "Nhà Bán tìm theo tên danh mục rồi chọn Chi tiết.",
+          "evidence_phrases": [
+            "tìm theo tên danh mục",
+            "chọn **Chi tiết**"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiki-q04",
+      "query": "Với đơn có thu hồi ở trạng thái \"Đã hoàn hàng – Cần nhà bán phản hồi\", Nhà Bán phải phản hồi trong bao lâu và Tiki xử lý thế nào nếu quá hạn?",
+      "gold_answer": "Nhà Bán phải phản hồi phương án xử lý trên Seller Center trong 02 ngày làm việc. Nếu Nhà Bán không xác nhận đúng hạn, Tiki chủ động xử lý theo yêu cầu của Khách hàng bằng cách hoàn tiền hoặc tạo đơn mới để đổi hàng và có thể từ chối khiếu nại của Nhà Bán phát sinh sau thời hạn.",
+      "metadata_filter": {
+        "customer_role": "seller"
+      },
+      "relevant_doc_ids": [
+        "tiki-seller-return-handling"
+      ],
+      "source_sections": [
+        "Thời hạn phản hồi"
+      ],
+      "required_facts": [
+        {
+          "fact": "Thời hạn phản hồi là 02 ngày làm việc.",
+          "evidence_phrases": [
+            "02 ngày làm việc"
+          ]
+        },
+        {
+          "fact": "Tiki có thể hoàn tiền hoặc tạo đơn mới để đổi hàng nếu Nhà Bán quá hạn.",
+          "evidence_phrases": [
+            "hoàn tiền hoặc tạo đơn mới để đổi hàng"
+          ]
+        },
+        {
+          "fact": "Tiki có thể từ chối khiếu nại phát sinh sau thời hạn.",
+          "evidence_phrases": [
+            "từ chối khiếu nại"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiki-q05",
+      "query": "Sản phẩm cận hạn bị xem là không đạt tiêu chuẩn ở mức thời hạn sử dụng nào, và Tiki có thể áp dụng biện pháp gì nếu Nhà Bán tiếp tục vi phạm?",
+      "gold_answer": "Sản phẩm bị xem là cận hạn khi thời hạn sử dụng còn lại nhỏ hơn 30% tổng thời hạn sử dụng. Nếu Nhà Bán tiếp tục vi phạm, Tiki có thể khóa vĩnh viễn sản phẩm, khóa gian hàng có thời hạn hoặc ngừng hợp tác vĩnh viễn.",
+      "metadata_filter": null,
+      "relevant_doc_ids": [
+        "tiki-seller-product-standards"
+      ],
+      "source_sections": [
+        "Trường hợp không đáp ứng tiêu chuẩn",
+        "Xác định và xử lý vi phạm"
+      ],
+      "required_facts": [
+        {
+          "fact": "Ngưỡng cận hạn là nhỏ hơn 30% tổng thời hạn sử dụng.",
+          "evidence_phrases": [
+            "nhỏ hơn 30% tổng thời hạn sử dụng"
+          ]
+        },
+        {
+          "fact": "Tiki có thể khóa vĩnh viễn sản phẩm.",
+          "evidence_phrases": [
+            "khóa vĩnh viễn sản phẩm"
+          ]
+        },
+        {
+          "fact": "Tiki có thể khóa gian hàng có thời hạn hoặc ngừng hợp tác vĩnh viễn.",
+          "evidence_phrases": [
+            "khóa gian hàng có thời hạn",
+            "ngừng hợp tác vĩnh viễn"
+          ]
+        }
+      ]
+    }
+  ]
+}
