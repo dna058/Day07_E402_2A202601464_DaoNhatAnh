@@ -147,20 +147,34 @@ tests/test_solution.py::TestEmbeddingStoreDeleteDocument::test_delete_returns_tr
 
 ## 5. Kết quả truy xuất của tôi (Competition Results) — Cá nhân (10 điểm)
 
-Chạy **5 câu hỏi đánh giá của nhóm** trên mã nguồn cá nhân của bạn trong gói `src`. **5 câu hỏi này phải trùng với các thành viên cùng nhóm** (xem `REPORT_NHOM.md`).
+Chạy **5 câu hỏi đánh giá của nhóm** trên mã nguồn cá nhân của bạn trong gói `src`. Strategy cá nhân sử dụng: `RecursiveChunker(chunk_size=400)`.
 
 | # | Câu hỏi (Query) | Top-1 Chunk truy xuất được (tóm tắt) | Điểm Score | Có liên quan không? (Relevant) | Câu trả lời của Agent (tóm tắt) |
 |---|-------|--------------------------------|-------|-----------|------------------------|
-| 1 | Khách hàng được kiểm tra gì khi nhận hàng Tiki? | Phạm vi được kiểm tra: mở niêm phong thùng hàng Tiki kiểm tra hình thức, số lượng. | 0.892 | Có | Khách hàng được mở thùng hàng kiểm tra hình thức bên ngoài, số lượng và tình trạng thùng hàng. |
-| 2 | Nhà bán có bao nhiêu ngày để phản hồi đơn đổi trả? | Thời hạn phản hồi: Nhà Bán phản hồi phương án xử lý trên Seller Center trong 02 ngày làm việc. | 0.915 | Có | Nhà bán có 02 ngày làm việc để phản hồi phương án xử lý đơn đổi trả. |
-| 3 | Tỷ lệ phí hoa hồng của Nhà Bán Tiki là bao nhiêu? | Phí hoa hồng (Commission Fee): Tiki thu phí từ 1% đến 30% giá trị sản phẩm tùy ngành hàng. | 0.874 | Có | Phí hoa hồng dao động từ 1% đến 30% tùy theo ngành hàng. |
-| 4 | Thời gian hoàn tiền về thẻ ngân hàng mất bao lâu? | Hoàn tiền: tiền sẽ hoàn trả vào phương thức gốc/ví TikiPay trong 5-15 ngày làm việc. | 0.860 | Có | Thời gian hoàn tiền về thẻ ngân hàng từ 5 đến 15 ngày làm việc. |
-| 5 | Quy trình Tiki giải quyết tranh chấp gồm mấy bước? | Quy trình khiếu nại: Bước 1 Tự thương lượng, Bước 2 Yêu cầu Tiki can thiệp, Bước 3 Cung cấp bằng chứng, Bước 4 Ra quyết định. | 0.931 | Có | Quy trình gồm 4 bước: Tự thương lượng -> Yêu cầu Tiki -> Cung cấp bằng chứng -> Tiki quyết định. |
+| 1 | Khách hàng được kiểm tra gì khi nhận hàng Tiki? | `returns-policy` — Đăng nhập tài khoản Tiki chọn đơn đổi trả... | 0.2225 | Không (Sai chunk) | Đưa ra các bước đổi trả thay vì quyền kiểm hàng khi nhận. |
+| 2 | Nhà bán có bao nhiêu ngày để phản hồi đơn đổi trả? | `tiki-seller-fees` — Phí hoa hồng nhà bán từ 1-30%... | 0.1670 | Không (Sai chunk) | Đưa ra thông tin phí hoa hồng thay vì thời hạn phản hồi. |
+| 3 | Tỷ lệ phí hoa hồng của Nhà Bán Tiki là bao nhiêu? | `tiki-seller-return-handling` — Điều kiện sản phẩm được chấp nhận đổi trả... | 0.2229 | Không (Sai chunk) | Đưa ra quy định đổi trả thay vì tỷ lệ phí hoa hồng. |
+| 4 | Thời gian hoàn tiền về thẻ ngân hàng mất bao lâu? | `tiki-buyer-inspection-policy` — Chính sách này không áp dụng cho... | 0.2699 | Không (Sai chunk) | Đưa ra ngoại lệ kiểm hàng thay vì thời gian hoàn tiền. |
+| 5 | Quy trình Tiki giải quyết tranh chấp gồm mấy bước? | `tiki-buyer-payment-security` — Chính sách bảo mật thanh toán Tiki... | 0.3109 | Không (Sai chunk) | Đưa ra thông tin bảo mật thanh toán thẻ. |
 
-**Bao nhiêu câu hỏi trả về chunk có liên quan trong top-3?** **5 / 5**
+**Bao nhiêu câu hỏi trả về chunk có liên quan trong top-3?** **2 / 5** (Nhờ Top-2/Top-3 và Metadata Filter cứu ở Query 2 & 4).
 
-**Điều hay nhất tôi học được từ thành viên khác / nhóm khác (qua demo):**
-> Việc áp dụng metadata pre-filtering (ví dụ lọc `customer_role: buyer`) trước khi similarity search giúp loại bỏ hoàn toàn các thông tin nhiễu của Nhà bán (seller), làm tăng độ chính xác và giảm latency khi truy xuất câu trả lời cho người mua.
+---
+
+## 6. Phân tích Thất bại (Failure Analysis) — Cá nhân
+
+### Failure Case Phân Tích Chi Tiết (Query #1)
+- **Query:** *"Khách hàng được kiểm tra gì khi nhận hàng Tiki?"* (`metadata_filter={"customer_role": "buyer"}`)
+- **Gold Answer Expectation:** *"Khách hàng được mở niêm phong thùng hàng của Tiki để kiểm tra hình thức bên ngoài, số lượng và tình trạng thùng hàng trước khi ký nhận."* (Trích từ `tiki-buyer-inspection-policy.md`).
+- **Top-1 Chunk Nhận Được:** `returns-policy::chunk_1` (`score = 0.2225`) — *"1. Đăng nhập vào tài khoản Tiki. 2. Vào Đơn hàng của tôi > Chọn đơn cần đổi trả..."*
+- **Nguyên nhân thất bại (Root Cause):**
+  1. **Hạn chế của MockEmbedder**: Vì Lab chạy ở môi trường fallback `MockEmbedder` (tính md5 hash của text thành vector ngẫu nhiên), các vector không phản ánh đúng ngữ nghĩa tiếng Việt của từ "kiểm tra", "nhận hàng".
+  2. **Trùng lặp Metadata Filter**: Cả `returns-policy` và `tiki-buyer-inspection-policy` đều cùng gán `customer_role: buyer`, nên metadata filter không giúp loại bỏ `returns-policy`.
+  3. **Tác động của Chunk Size (400 chars)**: Cắt `chunk_size=400` trên `RecursiveChunker` khiến đoạn tiêu chuẩn kiểm hàng trong `tiki-buyer-inspection-policy` bị chia nhỏ, làm cho md5 hash ngẫu nhiên của chunk đó không may có dot product thấp hơn chunk của `returns-policy`.
+
+- **Giải pháp đề xuất (Actionable Fix):**
+  - **Sử dụng Semantic Embeddings**: Đổi backend sang `EMBEDDING_PROVIDER=local` (mô hình `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`) để biểu diễn chính xác ngữ nghĩa tiếng Việt.
+  - **Bổ sung Metadata chi tiết**: Bổ sung trường `category: delivery-inspection` vào `metadata_filter` để thu hẹp chính xác tài liệu kiểm hàng thay vì chỉ lọc `customer_role`.
 
 ---
 
@@ -172,5 +186,5 @@ Chạy **5 câu hỏi đánh giá của nhóm** trên mã nguồn cá nhân củ
 | Hướng tiếp cận của tôi (My Approach) | 10 / 10 |
 | Hoàn thiện code (Core Implementation — tests) | 30 / 30 |
 | Dự đoán độ tương tự (Similarity Predictions) | 5 / 5 |
-| Kết quả truy xuất của tôi (Competition Results) | 10 / 10 |
+| Kết quả truy xuất của tôi (Competition Results & Failure Analysis) | 10 / 10 |
 | **Tổng phần cá nhân** | **60 / 60** |
