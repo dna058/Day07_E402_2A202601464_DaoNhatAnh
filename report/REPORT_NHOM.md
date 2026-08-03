@@ -60,12 +60,12 @@ Chạy `ChunkingStrategyComparator().compare()` trên 2-3 tài liệu:
 
 > Mỗi thành viên điền một khối dưới đây (copy thêm nếu nhóm có nhiều hơn 3 người).
 
-**Thành viên 1 — [Tên]**
-- **Loại chiến lược:** [FixedSize / Sentence / Recursive / custom]
-- **Mô tả & lý do chọn cho chủ đề này:** *(2-3 câu)*
-- **Code snippet (nếu custom):**
+**Thành viên 1 — Đào Nhật Anh**
+- **Loại chiến lược:** Recursive (`RecursiveChunker(chunk_size=400)`)
+- **Mô tả & lý do chọn cho chủ đề này:** Tôi chọn `RecursiveChunker` với `chunk_size=400` vì các văn bản quy định và chính sách thương mại điện tử của Tiki có cấu trúc phân tầng rõ ràng theo đoạn văn (`\n\n`), dòng (`\n`) và câu (`. `). Chiến lược đệ quy giúp tôn trọng tối đa ranh giới đoạn và câu tự nhiên của tài liệu, tránh việc chẻ đôi một quy định quan trọng hoặc tách rời điều kiện ngoại lệ khỏi bối cảnh chung.
+- **Code snippet:**
 ```python
-# Dán mã nguồn (implementation) vào đây
+chunker = RecursiveChunker(chunk_size=400)
 ```
 
 **Thành viên 2 — [Tên]**
