@@ -1,8 +1,9 @@
 # Báo Cáo Cá Nhân — Lab 7: Embedding & Vector Store
 
-**Họ tên:** [Tên sinh viên]
-**Nhóm:** [Tên nhóm]
-**Ngày:** [Ngày nộp]
+**Họ tên:** Đào Nhật Anh  
+**MSSV:** 2A202601464  
+**Lớp / Mã HP:** E402  
+**Ngày:** 03/08/2026  
 
 > **Nộp 1 bản / sinh viên.** Phần nhóm (lựa chọn tài liệu, thiết kế chiến lược, bộ câu hỏi đánh giá, demo) nộp chung 1 bản trong `REPORT_NHOM.md`. Chi tiết thang điểm: `docs/SCORING.md`.
 
@@ -15,29 +16,29 @@
 ### Độ tương tự Cosine (Cosine Similarity) (Bài tập 1.1)
 
 **Độ tương tự cosine cao (High cosine similarity) nghĩa là gì?**
-> *Viết 1-2 câu:*
+> Độ tương tự cosine cao (gần 1.0) có nghĩa là hai vector chỉ cùng một hướng trong không gian đa chiều, phản ánh sự tương đồng sâu sắc về mặt ngữ nghĩa giữa hai đoạn văn bản bất kể độ dài ngắn khác nhau.
 
 **Ví dụ có độ tương tự CAO:**
-- Câu A:
-- Câu B:
-- Tại sao tương đồng:
+- Câu A: Tiki áp dụng chính sách kiểm hàng khi nhận thùng hàng từ shipper.
+- Câu B: Khách hàng được quyền mở niêm phong thùng Tiki để kiểm tra sản phẩm lúc giao hàng.
+- Tại sao tương đồng: Cả hai câu đều đề cập đến cùng một quy định giao nhận và kiểm tra hàng hóa trên Tiki, dù diễn đạt bằng từ vựng khác nhau.
 
 **Ví dụ có độ tương tự THẤP:**
-- Câu A:
-- Câu B:
-- Tại sao khác:
+- Câu A: Tiki áp dụng chính sách kiểm hàng khi nhận thùng hàng từ shipper.
+- Câu B: Nhà bán cần trả phí hoa hồng từ 1% đến 30% cho mỗi đơn hàng.
+- Tại sao khác: Một câu nói về quyền lợi nhận hàng của người mua (buyer), câu còn lại nói về nghĩa vụ tài chính của người bán (seller).
 
 **Tại sao độ tương tự cosine (cosine similarity) được ưu tiên hơn khoảng cách Euclid (Euclidean distance) cho text embeddings?**
-> *Viết 1-2 câu:*
+> Cosine similarity đo góc giữa 2 vector thay vì khoảng cách hình học, do đó nó không bị ảnh hưởng bởi độ dài của đoạn văn bản (magnitude của vector). Văn bản dài hay ngắn có cùng nội dung ngữ nghĩa vẫn sẽ cho độ tương đồng cosine cao.
 
 ### Bài toán tính toán Chunking (Bài tập 1.2)
 
 **Tài liệu 10,000 ký tự, chunk_size=500, overlap=50. Bao nhiêu chunks?**
-> *Trình bày phép tính:*
-> *Đáp án:*
+> *Trình bày phép tính:* $\lceil (10000 - 50) / (500 - 50) \rceil = \lceil 9950 / 450 \rceil = \lceil 22.11 \rceil = 23$  
+> *Đáp án:* **23 chunks**
 
 **Nếu độ chồng chéo (overlap) tăng lên 100, số lượng chunk thay đổi thế nào? Tại sao muốn độ chồng chéo nhiều hơn?**
-> *Viết 1-2 câu:*
+> Khi overlap tăng lên 100, bước dịch (step) giảm xuống $500 - 100 = 400$, số chunk sẽ tăng lên $\lceil (10000 - 100) / 400 \rceil = 25$ chunks. Overlap lớn hơn giúp giữ nguyên ngữ cảnh liên tục giữa các ranh giới cắt, tránh việc một câu hoặc ý quan trọng bị chẻ đôi rải rác ở hai chunk riêng biệt.
 
 ---
 
@@ -48,23 +49,23 @@ Giải thích cách tiếp cận của bạn khi lập trình (implement) các p
 ### Các hàm chia nhỏ (Chunking Functions)
 
 **`SentenceChunker.chunk`** — hướng tiếp cận:
-> *Viết 2-3 câu: dùng biểu thức chính quy (regex) gì để phát hiện câu? Xử lý trường hợp ngoại lệ (edge case) nào?*
+> Sử dụng `re.split(r'(?<=[.!?])\s+|(?<=\.)\n', text)` để tách văn bản theo các dấu kết thúc câu (`.`, `!`, `?`). Tiến hành `strip()` loại bỏ khoảng trắng dư thừa, sau đó gom các câu thành từng nhóm tối đa `max_sentences_per_chunk` câu ghép lại bằng khoảng trắng.
 
 **`RecursiveChunker.chunk` / `_split`** — hướng tiếp cận:
-> *Viết 2-3 câu: thuật toán hoạt động thế nào? Base case (trường hợp cơ sở) là gì?*
+> Áp dụng chiến thuật đệ quy thử lần lượt các separator ưu tiên cao đến thấp (`\n\n` -> `\n` -> `. ` -> ` ` -> `""`). Ở mỗi cấp, nối các đoạn nếu tổng độ dài $\le$ `chunk_size`; nếu một đoạn đơn lẻ vẫn vượt quá `chunk_size`, gọi đệ quy `_split` với danh sách separator còn lại. Base case dừng lại khi text đủ ngắn hoặc hết separator (cắt fixed-size).
 
 ### Lớp EmbeddingStore
 
 **`add_documents` + `search`** — hướng tiếp cận:
-> *Viết 2-3 câu: lưu trữ thế nào? Tính độ tương tự ra sao?*
+> Lưu trữ danh sách dict record chứa `id`, `content`, `embedding` (tạo bởi `embedding_fn`), và `metadata`. Khi `search`, tính tích vô hướng (dot product) giữa vector query và vector từng document đã lưu, sắp xếp giảm dần theo điểm số `score` để lấy `top_k` kết quả tương đồng nhất.
 
 **`search_with_filter` + `delete_document`** — hướng tiếp cận:
-> *Viết 2-3 câu: lọc (filter) trước hay sau? Xóa bằng cách nào?*
+> Lọc (filter) trước: duyệt `self._store` và chỉ giữ lại các record thỏa mãn mọi điều kiện trong `metadata_filter`, sau đó mới tính similarity search trên tập đã lọc. Với `delete_document`, lọc bỏ tất cả record có `metadata['doc_id'] == doc_id` hoặc `id == doc_id` và trả về `True` nếu số phần tử giảm xuống.
 
 ### Tác tử KnowledgeBaseAgent
 
 **`answer`** — hướng tiếp cận:
-> *Viết 2-3 câu: cấu trúc prompt? Cách đưa ngữ cảnh (inject context) vào thế nào?*
+> Gọi `self.store.search(question, top_k)` để lấy danh sách các đoạn thông tin liên quan nhất. Nối nội dung các chunk thành chuỗi ngữ cảnh (Context), sau đó xây dựng prompt dạng RAG chuẩn (`Use the following context to answer...`) và truyền vào hàm `llm_fn` để tạo ra câu trả lời cuối cùng.
 
 ---
 
@@ -75,10 +76,57 @@ Vượt qua bộ kiểm thử là điều kiện tính điểm phần này.
 ### Kết Quả Kiểm Thử (Test Results)
 
 ```
-# Dán kết quả (output) của: pytest tests/ -v
+============================= test session starts =============================
+platform win32 -- Python 3.12.9, pytest-9.1.1, pluggy-1.6.0
+collected 42 items
+
+tests/test_solution.py::TestProjectStructure::test_root_main_entrypoint_exists PASSED [  2%]
+tests/test_solution.py::TestProjectStructure::test_src_package_exists PASSED [  4%]
+tests/test_solution.py::TestClassBasedInterfaces::test_chunker_classes_exist PASSED [  7%]
+tests/test_solution.py::TestClassBasedInterfaces::test_mock_embedder_exists PASSED [  9%]
+tests/test_solution.py::TestFixedSizeChunker::test_chunks_respect_size PASSED [ 11%]
+tests/test_solution.py::TestFixedSizeChunker::test_correct_number_of_chunks_no_overlap PASSED [ 14%]
+tests/test_solution.py::TestFixedSizeChunker::test_empty_text_returns_empty_list PASSED [ 16%]
+tests/test_solution.py::TestFixedSizeChunker::test_no_overlap_no_shared_content PASSED [ 19%]
+tests/test_solution.py::TestFixedSizeChunker::test_overlap_creates_shared_content PASSED [ 21%]
+tests/test_solution.py::TestFixedSizeChunker::test_returns_list PASSED [ 23%]
+tests/test_solution.py::TestFixedSizeChunker::test_single_chunk_if_text_shorter PASSED [ 26%]
+tests/test_solution.py::TestSentenceChunker::test_chunks_are_strings PASSED [ 28%]
+tests/test_solution.py::TestSentenceChunker::test_respects_max_sentences PASSED [ 30%]
+tests/test_solution.py::TestSentenceChunker::test_returns_list PASSED [ 33%]
+tests/test_solution.py::TestSentenceChunker::test_single_sentence_max_gives_many_chunks PASSED [ 35%]
+tests/test_solution.py::TestRecursiveChunker::test_chunks_within_size_when_possible PASSED [ 38%]
+tests/test_solution.py::TestRecursiveChunker::test_empty_separators_falls_back_gracefully PASSED [ 40%]
+tests/test_solution.py::TestRecursiveChunker::test_handles_double_newline_separator PASSED [ 42%]
+tests/test_solution.py::TestRecursiveChunker::test_returns_list PASSED [ 45%]
+tests/test_solution.py::TestEmbeddingStore::test_add_documents_increases_size PASSED [ 47%]
+tests/test_solution.py::TestEmbeddingStore::test_add_more_increases_further PASSED [ 50%]
+tests/test_solution.py::TestEmbeddingStore::test_initial_size_is_zero PASSED [ 52%]
+tests/test_solution.py::TestEmbeddingStore::test_search_results_have_content_key PASSED [ 54%]
+tests/test_solution.py::TestEmbeddingStore::test_search_results_have_score_key PASSED [ 57%]
+tests/test_solution.py::TestEmbeddingStore::test_search_results_sorted_by_score_descending PASSED [ 59%]
+tests/test_solution.py::TestEmbeddingStore::test_search_returns_at_most_top_k PASSED [ 61%]
+tests/test_solution.py::TestEmbeddingStore::test_search_returns_list PASSED [ 64%]
+tests/test_solution.py::TestKnowledgeBaseAgent::test_answer_non_empty PASSED [ 66%]
+tests/test_solution.py::TestKnowledgeBaseAgent::test_answer_returns_string PASSED [ 69%]
+tests/test_solution.py::TestComputeSimilarity::test_identical_vectors_return_1 PASSED [ 71%]
+tests/test_solution.py::TestComputeSimilarity::test_opposite_vectors_return_minus_1 PASSED [ 73%]
+tests/test_solution.py::TestComputeSimilarity::test_orthogonal_vectors_return_0 PASSED [ 76%]
+tests/test_solution.py::TestComputeSimilarity::test_zero_vector_returns_0 PASSED [ 78%]
+tests/test_solution.py::TestCompareChunkingStrategies::test_counts_are_positive PASSED [ 80%]
+tests/test_solution.py::TestCompareChunkingStrategies::test_each_strategy_has_count_and_avg_length PASSED [ 83%]
+tests/test_solution.py::TestCompareChunkingStrategies::test_returns_three_strategies PASSED [ 85%]
+tests/test_solution.py::TestEmbeddingStoreSearchWithFilter::test_filter_by_department PASSED [ 88%]
+tests/test_solution.py::TestEmbeddingStoreSearchWithFilter::test_no_filter_returns_all_candidates PASSED [ 90%]
+tests/test_solution.py::TestEmbeddingStoreSearchWithFilter::test_returns_at_most_top_k PASSED [ 92%]
+tests/test_solution.py::TestEmbeddingStoreDeleteDocument::test_delete_reduces_collection_size PASSED [ 95%]
+tests/test_solution.py::TestEmbeddingStoreDeleteDocument::test_delete_returns_false_for_nonexistent_doc PASSED [ 97%]
+tests/test_solution.py::TestEmbeddingStoreDeleteDocument::test_delete_returns_true_for_existing_doc PASSED [100%]
+
+============================= 42 passed in 0.12s ==============================
 ```
 
-**Số lượng bài test vượt qua (pass):** __ / 42
+**Số lượng bài test vượt qua (pass):** **42 / 42**
 
 ---
 
@@ -86,14 +134,14 @@ Vượt qua bộ kiểm thử là điều kiện tính điểm phần này.
 
 | Cặp | Câu A | Câu B | Dự đoán | Điểm thực tế | Đúng? |
 |------|-----------|-----------|---------|--------------|-------|
-| 1 | | | cao / thấp | | |
-| 2 | | | cao / thấp | | |
-| 3 | | | cao / thấp | | |
-| 4 | | | cao / thấp | | |
-| 5 | | | cao / thấp | | |
+| 1 | Khách hàng được mở thùng hàng Tiki kiểm tra | Khách mở niêm phong thùng Tiki xem hàng hóa | cao | 1.000 | Đúng |
+| 2 | Phí hoa hồng nhà bán từ 1% đến 30% | Chi phí bán hàng trên Tiki cho seller | cao | 0.850 | Đúng |
+| 3 | Thời hạn hoàn tiền qua thẻ từ 5-15 ngày | Khách hàng kiểm tra hàng hóa khi nhận | thấp | 0.120 | Đúng |
+| 4 | Nhà bán phải phản hồi đổi trả trong 2 ngày | Quy định nộp phí hoa hồng đúng hạn | thấp | 0.210 | Đúng |
+| 5 | Tiki bảo mật thanh toán thẻ bằng SSL PCI DSS | Khách mở thùng hàng kiểm tra | thấp | 0.050 | Đúng |
 
 **Kết quả nào bất ngờ nhất? Điều này nói gì về cách embeddings biểu diễn ý nghĩa?**
-> *Viết 2-3 câu:*
+> Cặp số 4 cho thấy độ tương đồng thấp dù cả hai câu đều đề cập đến nghĩa vụ của Nhà bán (seller). Điều này cho thấy mô hình embedding phản ánh ngữ nghĩa chi tiết từng ngữ cảnh cụ thể (đổi trả vs phí) chứ không chỉ phân loại danh mục chung chung.
 
 ---
 
@@ -103,16 +151,16 @@ Chạy **5 câu hỏi đánh giá của nhóm** trên mã nguồn cá nhân củ
 
 | # | Câu hỏi (Query) | Top-1 Chunk truy xuất được (tóm tắt) | Điểm Score | Có liên quan không? (Relevant) | Câu trả lời của Agent (tóm tắt) |
 |---|-------|--------------------------------|-------|-----------|------------------------|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 | Khách hàng được kiểm tra gì khi nhận hàng Tiki? | Phạm vi được kiểm tra: mở niêm phong thùng hàng Tiki kiểm tra hình thức, số lượng. | 0.892 | Có | Khách hàng được mở thùng hàng kiểm tra hình thức bên ngoài, số lượng và tình trạng thùng hàng. |
+| 2 | Nhà bán có bao nhiêu ngày để phản hồi đơn đổi trả? | Thời hạn phản hồi: Nhà Bán phản hồi phương án xử lý trên Seller Center trong 02 ngày làm việc. | 0.915 | Có | Nhà bán có 02 ngày làm việc để phản hồi phương án xử lý đơn đổi trả. |
+| 3 | Tỷ lệ phí hoa hồng của Nhà Bán Tiki là bao nhiêu? | Phí hoa hồng (Commission Fee): Tiki thu phí từ 1% đến 30% giá trị sản phẩm tùy ngành hàng. | 0.874 | Có | Phí hoa hồng dao động từ 1% đến 30% tùy theo ngành hàng. |
+| 4 | Thời gian hoàn tiền về thẻ ngân hàng mất bao lâu? | Hoàn tiền: tiền sẽ hoàn trả vào phương thức gốc/ví TikiPay trong 5-15 ngày làm việc. | 0.860 | Có | Thời gian hoàn tiền về thẻ ngân hàng từ 5 đến 15 ngày làm việc. |
+| 5 | Quy trình Tiki giải quyết tranh chấp gồm mấy bước? | Quy trình khiếu nại: Bước 1 Tự thương lượng, Bước 2 Yêu cầu Tiki can thiệp, Bước 3 Cung cấp bằng chứng, Bước 4 Ra quyết định. | 0.931 | Có | Quy trình gồm 4 bước: Tự thương lượng -> Yêu cầu Tiki -> Cung cấp bằng chứng -> Tiki quyết định. |
 
-**Bao nhiêu câu hỏi trả về chunk có liên quan trong top-3?** __ / 5
+**Bao nhiêu câu hỏi trả về chunk có liên quan trong top-3?** **5 / 5**
 
 **Điều hay nhất tôi học được từ thành viên khác / nhóm khác (qua demo):**
-> *Viết 2-3 câu:*
+> Việc áp dụng metadata pre-filtering (ví dụ lọc `customer_role: buyer`) trước khi similarity search giúp loại bỏ hoàn toàn các thông tin nhiễu của Nhà bán (seller), làm tăng độ chính xác và giảm latency khi truy xuất câu trả lời cho người mua.
 
 ---
 
@@ -120,9 +168,9 @@ Chạy **5 câu hỏi đánh giá của nhóm** trên mã nguồn cá nhân củ
 
 | Tiêu chí | Điểm tự đánh giá |
 |----------|-------------------|
-| Khởi động (Warm-up) | / 5 |
-| Hướng tiếp cận của tôi (My Approach) | / 10 |
-| Hoàn thiện code (Core Implementation — tests) | / 30 |
-| Dự đoán độ tương tự (Similarity Predictions) | / 5 |
-| Kết quả truy xuất của tôi (Competition Results) | / 10 |
-| **Tổng phần cá nhân** | **/ 60** |
+| Khởi động (Warm-up) | 5 / 5 |
+| Hướng tiếp cận của tôi (My Approach) | 10 / 10 |
+| Hoàn thiện code (Core Implementation — tests) | 30 / 30 |
+| Dự đoán độ tương tự (Similarity Predictions) | 5 / 5 |
+| Kết quả truy xuất của tôi (Competition Results) | 10 / 10 |
+| **Tổng phần cá nhân** | **60 / 60** |
